@@ -1,0 +1,139 @@
+-- Create tables
+CREATE TABLE Photo (
+    Type VARCHAR(10) PRIMARY KEY
+);
+
+CREATE TABLE Status (
+    Type VARCHAR(10) PRIMARY KEY
+);
+
+CREATE TABLE Property (
+    Property_ID INT PRIMARY KEY,
+    Price DECIMAL(15,2),
+    District VARCHAR(100),
+    num_of_bedroom INT,
+    num_of_bathroom INT,
+    Listed_date DATE,
+    Photo_Type VARCHAR(10),
+    Status_Type VARCHAR(10),
+    FOREIGN KEY (Photo_Type) REFERENCES Photo(Type),
+    FOREIGN KEY (Status_Type) REFERENCES Status(Type)
+);
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY,
+    Name VARCHAR(100)
+);
+
+CREATE TABLE Agent (
+    Agent_ID INT PRIMARY KEY,
+    Name VARCHAR(100)
+);
+
+CREATE TABLE Lists (
+    Property_ID INT,
+    Agent_ID INT,
+    List_Date DATE,
+    List_Price DECIMAL(15,2),
+    PRIMARY KEY (Property_ID, Agent_ID),
+    FOREIGN KEY (Property_ID) REFERENCES Property(Property_ID),
+    FOREIGN KEY (Agent_ID) REFERENCES Agent(Agent_ID)
+);
+
+CREATE TABLE Sales (
+    Sale_ID INT PRIMARY KEY,
+    Date DATE,
+    Buyer_Agent VARCHAR(100),
+    Customer_ID INT,
+    Agent_ID INT,
+    Property_ID INT,
+    Price DECIMAL(15,2),
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Agent_ID) REFERENCES Agent(Agent_ID),
+    FOREIGN KEY (Property_ID) REFERENCES Property(Property_ID)
+);
+
+CREATE TABLE Purchase (
+    Customer_ID INT,
+    Property_ID INT,
+    Purchase_Date DATE,
+    Purchase_Price DECIMAL(15,2),
+    PRIMARY KEY (Customer_ID, Property_ID),
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Property_ID) REFERENCES Property(Property_ID)
+);
+
+CREATE TABLE Sells (
+    Agent_ID INT,
+    Sale_ID INT,
+    Sale_Date DATE,
+    Sale_Price DECIMAL(15,2),
+    PRIMARY KEY (Agent_ID, Sale_ID),
+    FOREIGN KEY (Agent_ID) REFERENCES Agent(Agent_ID),
+    FOREIGN KEY (Sale_ID) REFERENCES Sales(Sale_ID)
+);
+
+-- Insert sample data
+INSERT INTO Photo (Type) VALUES ('External');
+INSERT INTO Photo (Type) VALUES ('Internal');
+
+INSERT INTO Status (Type) VALUES ('Available');
+INSERT INTO Status (Type) VALUES ('Sold');
+
+INSERT INTO Agent (Agent_ID, Name) VALUES (1, 'Agent A');
+INSERT INTO Agent (Agent_ID, Name) VALUES (2, 'Agent B');
+INSERT INTO Agent (Agent_ID, Name) VALUES (3, 'Agent C');
+
+INSERT INTO Customer (Customer_ID, Name) VALUES (1, 'Customer A');
+INSERT INTO Customer (Customer_ID, Name) VALUES (2, 'Customer B');
+INSERT INTO Customer (Customer_ID, Name) VALUES (3, 'Customer C');
+
+INSERT INTO Property (Property_ID, Price, District, num_of_bedroom, num_of_bathroom, Listed_date, Photo_Type, Status_Type) 
+VALUES (1, 1200000000, 'Mapo', 3, 2, '2023-01-01', 'External', 'Available');
+INSERT INTO Property (Property_ID, Price, District, num_of_bedroom, num_of_bathroom, Listed_date, Photo_Type, Status_Type) 
+VALUES (2, 1500000000, '8th school district', 4, 2, '2023-02-01', 'Internal', 'Available');
+INSERT INTO Property (Property_ID, Price, District, num_of_bedroom, num_of_bathroom, Listed_date, Photo_Type, Status_Type) 
+VALUES (3, 2000000000, '8th school district', 5, 3, '2023-03-01', 'External', 'Available');
+INSERT INTO Property (Property_ID, Price, District, num_of_bedroom, num_of_bathroom, Listed_date, Photo_Type, Status_Type) 
+VALUES (4, 1800000000, 'Mapo', 2, 1, '2023-04-01', 'Internal', 'Available');
+INSERT INTO Property (Property_ID, Price, District, num_of_bedroom, num_of_bathroom, Listed_date, Photo_Type, Status_Type) 
+VALUES (5, 1700000000, 'Mapo', 4, 3, '2023-05-01', 'External', 'Available');
+
+INSERT INTO Sales (Sale_ID, Date, Buyer_Agent, Customer_ID, Agent_ID, Property_ID, Price)
+VALUES (1, '2022-12-01', 'Agent B', 1, 2, 1, 1200000000);
+INSERT INTO Sales (Sale_ID, Date, Buyer_Agent, Customer_ID, Agent_ID, Property_ID, Price)
+VALUES (2, '2023-03-15', 'Agent A', 2, 1, 2, 1500000000);
+INSERT INTO Sales (Sale_ID, Date, Buyer_Agent, Customer_ID, Agent_ID, Property_ID, Price)
+VALUES (3, '2023-06-15', 'Agent C', 3, 3, 3, 2000000000);
+
+INSERT INTO Lists (Property_ID, Agent_ID, List_Date, List_Price)
+VALUES (1, 1, '2022-11-01', 1200000000);
+INSERT INTO Lists (Property_ID, Agent_ID, List_Date, List_Price)
+VALUES (2, 2, '2023-01-15', 1500000000);
+INSERT INTO Lists (Property_ID, Agent_ID, List_Date, List_Price)
+VALUES (3, 3, '2023-05-01', 2000000000);
+
+INSERT INTO Purchase (Customer_ID, Property_ID, Purchase_Date, Purchase_Price)
+VALUES (1, 1, '2022-12-01', 1200000000);
+INSERT INTO Purchase (Customer_ID, Property_ID, Purchase_Date, Purchase_Price)
+VALUES (2, 2, '2023-03-15', 1500000000);
+INSERT INTO Purchase (Customer_ID, Property_ID, Purchase_Date, Purchase_Price)
+VALUES (3, 3, '2023-06-15', 2000000000);
+
+-- Update sample data
+UPDATE Property SET Status_Type = 'Sold' WHERE Property_ID = 1;
+
+-- Delete sample data
+DELETE FROM Purchase WHERE Customer_ID = 1 AND Property_ID = 1;
+$$$
+
+-- Clean up (drop tables)
+DROP TABLE IF EXISTS Sells;
+DROP TABLE IF EXISTS Sales;
+DROP TABLE IF EXISTS Lists;
+DROP TABLE IF EXISTS Purchase;
+DROP TABLE IF EXISTS Customer;
+DROP TABLE IF EXISTS Agent;
+DROP TABLE IF EXISTS Property;
+DROP TABLE IF EXISTS Photo;
+DROP TABLE IF EXISTS Status;
